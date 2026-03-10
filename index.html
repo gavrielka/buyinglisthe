@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>רשימת קניות</title>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #faf7f2;
+      --paper: #ffffff;
+      --ink: #1a1410;
+      --accent: #e8501a;
+      --accent2: #f5a623;
+      --green: #2ecc71;
+      --green-d: #27ae60;
+      --light: #f0ebe2;
+      --done: #b5b0a8;
+      --shadow: rgba(26,20,16,0.1);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Heebo', sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 40px 16px 80px;
+      background-image:
+        radial-gradient(circle at 10% 20%, rgba(232,80,26,0.06) 0%, transparent 50%),
+        radial-gradient(circle at 90% 80%, rgba(245,166,35,0.08) 0%, transparent 50%);
+    }
+
+    .app { width: 100%; max-width: 500px; animation: fadeUp 0.6s ease both; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .header { margin-bottom: 28px; }
+    .header-tag { font-size: 11px; font-weight: 700; letter-spacing: 3px; color: var(--accent); margin-bottom: 6px; }
+    .header h1 { font-size: 48px; font-weight: 900; color: var(--ink); line-height: 1; position: relative; display: inline-block; }
+    .header h1 span { position: relative; z-index: 1; }
+    .header h1::after {
+      content: ''; position: absolute; bottom: 4px; right: 0;
+      width: 100%; height: 10px; background: var(--accent2);
+      opacity: 0.35; z-index: 0; border-radius: 2px;
+    }
+    .stats { display: flex; align-items: center; gap: 16px; margin-top: 12px; flex-wrap: wrap; }
+    .stat-chip { font-size: 13px; font-weight: 500; color: #888; display: flex; align-items: center; gap: 5px; }
+    .stat-chip strong { color: var(--ink); font-weight: 700; }
+    .stat-divider { width: 1px; height: 14px; background: #ddd; }
+
+    .add-section { display: flex; gap: 8px; margin-bottom: 10px; }
+    .add-section-2 { display: flex; gap: 8px; margin-bottom: 20px; }
+
+    .add-input {
+      flex: 1; padding: 13px 16px;
+      border: 2px solid var(--light); border-radius: 14px;
+      font-family: 'Heebo', sans-serif; font-size: 15px; color: var(--ink);
+      background: var(--paper); outline: none; direction: rtl;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .add-input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(232,80,26,0.08); }
+    .add-input::placeholder { color: #bbb; }
+
+    .small-input {
+      width: 80px; padding: 13px 8px;
+      border: 2px solid var(--light); border-radius: 14px;
+      font-family: 'Heebo', sans-serif; font-size: 14px; font-weight: 600; color: var(--ink);
+      background: var(--paper); outline: none; text-align: center;
+      transition: border-color 0.2s;
+    }
+    .small-input:focus { border-color: var(--accent); }
+
+    .price-wrap { position: relative; width: 110px; flex-shrink: 0; }
+    .price-wrap .sym {
+      position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
+      font-size: 13px; font-weight: 700; color: var(--green-d); pointer-events: none; z-index:1;
+    }
+    .price-wrap input {
+      width: 100%; padding: 13px 8px 13px 26px;
+      border: 2px solid var(--light); border-radius: 14px;
+      font-family: 'Heebo', sans-serif; font-size: 14px; font-weight: 700; color: var(--ink);
+      background: var(--paper); outline: none; text-align: center; direction: ltr;
+      transition: border-color 0.2s;
+    }
+    .price-wrap input:focus { border-color: var(--green); box-shadow: 0 0 0 4px rgba(46,204,113,0.1); }
+    .price-wrap input::placeholder { color: #ccc; font-weight: 400; }
+
+    .add-btn {
+      width: 50px; height: 50px; border-radius: 14px; border: none;
+      background: var(--accent); color: white; font-size: 26px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: transform 0.15s, background 0.15s; flex-shrink: 0;
+    }
+    .add-btn:hover { background: #c73f10; transform: scale(1.05); }
+    .add-btn:active { transform: scale(0.96); }
+
+    .budget-row { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+    .budget-label { font-size: 13px; font-weight: 700; color: #999; flex-shrink: 0; }
+    .budget-wrap { position: relative; flex: 1; }
+    .budget-wrap .sym {
+      position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
+      font-size: 13px; font-weight: 700; color: var(--accent2); pointer-events: none;
+    }
+    .budget-wrap input {
+      width: 100%; padding: 10px 10px 10px 26px;
+      border: 2px solid var(--light); border-radius: 12px;
+      font-family: 'Heebo', sans-serif; font-size: 14px; font-weight: 700; color: var(--ink);
+      background: var(--paper); outline: none; direction: ltr;
+      transition: border-color 0.2s;
+    }
+    .budget-wrap input:focus { border-color: var(--accent2); }
+    .budget-wrap input::placeholder { color: #ccc; font-weight: 400; }
+
+    .list-section { background: var(--paper); border-radius: 20px; box-shadow: 0 2px 24px var(--shadow); overflow: hidden; }
+    .list-header { padding: 16px 20px 12px; border-bottom: 1px solid var(--light); display: flex; align-items: center; justify-content: space-between; }
+    .list-title { font-size: 12px; font-weight: 700; letter-spacing: 2px; color: #aaa; text-transform: uppercase; }
+    .clear-done-btn {
+      font-size: 12px; font-weight: 600; color: var(--accent);
+      background: none; border: none; cursor: pointer;
+      font-family: 'Heebo', sans-serif; padding: 4px 8px; border-radius: 6px; transition: background 0.15s;
+    }
+    .clear-done-btn:hover { background: rgba(232,80,26,0.08); }
+
+    .empty-state { padding: 48px 24px; text-align: center; color: #ccc; }
+    .empty-icon { font-size: 48px; margin-bottom: 12px; }
+    .empty-text { font-size: 16px; font-weight: 500; }
+
+    .item {
+      display: flex; align-items: center; padding: 12px 14px;
+      border-bottom: 1px solid var(--light);
+      transition: background 0.18s; animation: slideIn 0.3s ease both; gap: 10px;
+    }
+    .item:last-child { border-bottom: none; }
+    .item:hover { background: var(--bg); }
+    .item.done { background: #fafaf9; }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(14px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    .check-wrap { position: relative; flex-shrink: 0; }
+    .check-wrap input[type="checkbox"] { opacity: 0; position: absolute; width: 0; height: 0; }
+    .check-box {
+      width: 26px; height: 26px; border-radius: 8px; border: 2.5px solid #ddd;
+      background: white; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .check-wrap input:checked + .check-box { background: var(--green); border-color: var(--green); }
+    .check-box .cm {
+      opacity: 0; transform: scale(0) rotate(-10deg);
+      transition: all 0.2s cubic-bezier(0.34,1.56,0.64,1);
+      color: white; font-size: 14px; font-weight: 900;
+    }
+    .check-wrap input:checked + .check-box .cm { opacity: 1; transform: scale(1) rotate(0deg); }
+
+    .item-body { flex: 1; min-width: 0; }
+    .item-name { font-size: 15px; font-weight: 600; color: var(--ink); transition: all 0.2s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .item.done .item-name { color: var(--done); text-decoration: line-through; }
+    .item-meta { font-size: 11px; font-weight: 500; color: #aaa; margin-top: 2px; display: flex; gap: 8px; flex-wrap: wrap; }
+    .item.done .item-meta { color: #ccc; }
+    .line-total { color: var(--green-d) !important; font-weight: 700 !important; }
+
+    .price-display {
+      font-size: 13px; font-weight: 700; color: var(--green-d);
+      background: rgba(46,204,113,0.1); border-radius: 8px;
+      padding: 5px 10px; cursor: pointer; flex-shrink: 0;
+      transition: background 0.15s; white-space: nowrap;
+      border: 2px solid transparent; min-width: 58px; text-align: center;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .price-display:hover { background: rgba(46,204,113,0.22); }
+    .price-display.empty { color: #bbb; background: none; border: 2px dashed #e0dbd2; font-weight: 500; font-size: 11px; }
+    .price-display.empty:hover { border-color: var(--green); color: var(--green); background: rgba(46,204,113,0.06); }
+
+    .price-edit {
+      width: 78px; font-size: 13px; font-weight: 700; color: var(--ink);
+      border: 2px solid var(--green); border-radius: 8px; padding: 5px 7px;
+      font-family: 'Heebo', sans-serif; outline: none; text-align: center;
+      display: none; direction: ltr;
+    }
+
+    .delete-btn {
+      width: 28px; height: 28px; border-radius: 8px; border: none;
+      background: none; color: #ccc; font-size: 15px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.15s; flex-shrink: 0;
+    }
+    .delete-btn:hover { background: rgba(232,80,26,0.1); color: var(--accent); }
+
+    .progress-wrap { margin-top: 20px; background: var(--paper); border-radius: 14px; padding: 14px 18px; box-shadow: 0 2px 16px var(--shadow); }
+    .progress-label { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: #aaa; margin-bottom: 8px; letter-spacing: 1px; }
+    .progress-label span:last-child { color: var(--accent); }
+    .progress-bar-bg { height: 8px; background: var(--light); border-radius: 99px; overflow: hidden; }
+    .progress-bar-fill { height: 100%; background: linear-gradient(90deg, var(--green), var(--green-d)); border-radius: 99px; transition: width 0.4s cubic-bezier(0.34,1.2,0.64,1); }
+
+    /* Cost card */
+    .cost-card { margin-top: 16px; background: var(--paper); border-radius: 20px; box-shadow: 0 2px 24px var(--shadow); overflow: hidden; }
+    .cost-card-hd { padding: 14px 20px; border-bottom: 1px solid var(--light); font-size: 12px; font-weight: 700; letter-spacing: 2px; color: #aaa; text-transform: uppercase; }
+    .cost-row { display: flex; justify-content: space-between; align-items: center; padding: 11px 20px; font-size: 14px; }
+    .cost-row-lbl { color: #888; font-weight: 500; }
+    .cost-row-val { font-weight: 700; color: var(--ink); }
+    .cost-row-val.g { color: var(--green-d); }
+    .cost-row-val.o { color: var(--accent2); }
+    .cost-row-val.r { color: var(--accent); }
+    .c-div { height: 1px; background: var(--light); margin: 4px 20px; }
+    .cost-total-row { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; background: var(--ink); }
+    .cost-total-lbl { color: rgba(255,255,255,0.65); font-size: 13px; font-weight: 600; }
+    .cost-total-val { color: white; font-size: 24px; font-weight: 900; }
+    .budget-status { padding: 8px 20px 12px; text-align: center; font-size: 12px; font-weight: 700; }
+    .budget-status.ok { color: var(--green-d); }
+    .budget-status.warn { color: var(--accent2); }
+    .budget-status.over { color: var(--accent); }
+
+    .done-banner { display: none; margin-top: 20px; background: linear-gradient(135deg, var(--green), var(--green-d)); border-radius: 16px; padding: 20px; text-align: center; color: white; animation: pop 0.4s cubic-bezier(0.34,1.56,0.64,1); }
+    .done-banner.show { display: block; }
+    @keyframes pop { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .done-banner .icon { font-size: 36px; margin-bottom: 6px; }
+    .done-banner p { font-size: 18px; font-weight: 700; }
+    .done-banner small { font-size: 13px; opacity: 0.85; }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <div class="header">
+    <div class="header-tag">🛒 רשימה שלי</div>
+    <h1><span>קניות</span></h1>
+    <div class="stats">
+      <div class="stat-chip"><strong id="total-count">0</strong> פריטים</div>
+      <div class="stat-divider"></div>
+      <div class="stat-chip"><strong id="done-count">0</strong> נקנו</div>
+    </div>
+  </div>
+
+  <div class="add-section">
+    <input class="add-input" id="item-input" type="text" placeholder="שם המוצר..." maxlength="60" />
+    <input class="small-input" id="qty-input" type="text" placeholder="כמות" maxlength="8" />
+  </div>
+  <div class="add-section-2">
+    <div class="price-wrap">
+      <span class="sym">₪</span>
+      <input id="price-input" type="number" min="0" step="0.01" placeholder="מחיר" />
+    </div>
+    <input class="add-input" id="note-input" type="text" placeholder="הערה (אופציונלי)" maxlength="40" />
+    <button class="add-btn" id="add-btn">+</button>
+  </div>
+
+  <div class="budget-row">
+    <span class="budget-label">📋 תקציב:</span>
+    <div class="budget-wrap">
+      <span class="sym">₪</span>
+      <input id="budget-input" type="number" min="0" step="1" placeholder="הגדר תקציב..." />
+    </div>
+  </div>
+
+  <div class="list-section">
+    <div class="list-header">
+      <span class="list-title">רשימת קניות</span>
+      <button class="clear-done-btn" id="clear-done">נקה שנקנו</button>
+    </div>
+    <div id="item-list">
+      <div class="empty-state">
+        <div class="empty-icon">🛍️</div>
+        <div class="empty-text">הרשימה ריקה — התחל להוסיף מוצרים!</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="progress-wrap" id="progress-wrap" style="display:none">
+    <div class="progress-label"><span>התקדמות</span><span id="progress-pct">0%</span></div>
+    <div class="progress-bar-bg"><div class="progress-bar-fill" id="progress-bar" style="width:0%"></div></div>
+  </div>
+
+  <div class="cost-card" id="cost-card" style="display:none">
+    <div class="cost-card-hd">💰 סיכום עלויות</div>
+    <div class="cost-row">
+      <span class="cost-row-lbl">סה"כ רשימה</span>
+      <span class="cost-row-val" id="c-all">₪0.00</span>
+    </div>
+    <div class="cost-row">
+      <span class="cost-row-lbl">✅ נקנו כבר</span>
+      <span class="cost-row-val g" id="c-done">₪0.00</span>
+    </div>
+    <div class="cost-row">
+      <span class="cost-row-lbl">🛒 נותר לקנות</span>
+      <span class="cost-row-val o" id="c-left">₪0.00</span>
+    </div>
+    <div class="c-div" id="bud-div" style="display:none"></div>
+    <div class="cost-row" id="bud-row" style="display:none">
+      <span class="cost-row-lbl">📋 תקציב</span>
+      <span class="cost-row-val" id="c-budget">₪0.00</span>
+    </div>
+    <div class="cost-row" id="diff-row" style="display:none">
+      <span class="cost-row-lbl" id="diff-lbl">יתרה</span>
+      <span class="cost-row-val" id="c-diff">₪0.00</span>
+    </div>
+    <div class="budget-status" id="bud-status" style="display:none"></div>
+    <div class="cost-total-row">
+      <span class="cost-total-lbl">סה"כ לתשלום</span>
+      <span class="cost-total-val" id="c-total">₪0.00</span>
+    </div>
+  </div>
+
+  <div class="done-banner" id="done-banner">
+    <div class="icon">🎉</div>
+    <p>כל הפריטים נקנו!</p>
+    <small id="done-sub">כל הכבוד, הרשימה הושלמה</small>
+  </div>
+
+</div>
+<script>
+  let items = JSON.parse(localStorage.getItem('shpv3') || '[]');
+  let budget = parseFloat(localStorage.getItem('shpv3_bud') || '0') || 0;
+
+  const save = () => {
+    localStorage.setItem('shpv3', JSON.stringify(items));
+    localStorage.setItem('shpv3_bud', budget);
+  };
+
+  const fmt = n => '₪' + n.toFixed(2);
+  const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+  function render() {
+    const listEl = document.getElementById('item-list');
+    const total = items.length;
+    const doneList = items.filter(i => i.done);
+    const done = doneList.length;
+
+    document.getElementById('total-count').textContent = total;
+    document.getElementById('done-count').textContent = done;
+
+    const progWrap = document.getElementById('progress-wrap');
+    const costCard = document.getElementById('cost-card');
+    const banner   = document.getElementById('done-banner');
+
+    if (total === 0) {
+      progWrap.style.display = 'none';
+      costCard.style.display = 'none';
+      banner.classList.remove('show');
+      listEl.innerHTML = `<div class="empty-state"><div class="empty-icon">🛍️</div><div class="empty-text">הרשימה ריקה — התחל להוסיף מוצרים!</div></div>`;
+      return;
+    }
+
+    // Progress
+    progWrap.style.display = 'block';
+    const p = Math.round((done / total) * 100);
+    document.getElementById('progress-bar').style.width = p + '%';
+    document.getElementById('progress-pct').textContent = p + '%';
+
+    // Totals
+    const qn = v => parseFloat(v) || 1;
+    const totalAll  = items.reduce((s,i) => s + (i.price||0) * qn(i.qty), 0);
+    const totalDone = doneList.reduce((s,i) => s + (i.price||0) * qn(i.qty), 0);
+    const totalLeft = totalAll - totalDone;
+    const hasPrices = items.some(i => i.price > 0);
+
+    if (hasPrices) {
+      costCard.style.display = 'block';
+      document.getElementById('c-all').textContent   = fmt(totalAll);
+      document.getElementById('c-done').textContent  = fmt(totalDone);
+      document.getElementById('c-left').textContent  = fmt(totalLeft);
+      document.getElementById('c-total').textContent = fmt(totalAll);
+
+      if (budget > 0) {
+        document.getElementById('bud-div').style.display  = 'block';
+        document.getElementById('bud-row').style.display  = 'flex';
+        document.getElementById('diff-row').style.display = 'flex';
+        document.getElementById('c-budget').textContent   = fmt(budget);
+        const diff = budget - totalAll;
+        const diffEl   = document.getElementById('c-diff');
+        const diffLbl  = document.getElementById('diff-lbl');
+        const statusEl = document.getElementById('bud-status');
+        statusEl.style.display = 'block';
+        if (diff >= 0) {
+          diffEl.textContent = fmt(diff); diffEl.className = 'cost-row-val g';
+          diffLbl.textContent = '✅ יתרה';
+          statusEl.textContent = '✅ בתוך התקציב!'; statusEl.className = 'budget-status ok';
+        } else if (Math.abs(diff) <= budget * 0.1) {
+          diffEl.textContent = fmt(Math.abs(diff)); diffEl.className = 'cost-row-val o';
+          diffLbl.textContent = '⚠️ חריגה';
+          statusEl.textContent = '⚠️ קרוב לגבול התקציב'; statusEl.className = 'budget-status warn';
+        } else {
+          diffEl.textContent = fmt(Math.abs(diff)); diffEl.className = 'cost-row-val r';
+          diffLbl.textContent = '❌ חריגה';
+          statusEl.textContent = '❌ חרגת מהתקציב!'; statusEl.className = 'budget-status over';
+        }
+      } else {
+        ['bud-div','bud-row','diff-row'].forEach(id => document.getElementById(id).style.display = 'none');
+        document.getElementById('bud-status').style.display = 'none';
+      }
+    } else {
+      costCard.style.display = 'none';
+    }
+
+    // Done banner
+    if (done === total) {
+      banner.classList.add('show');
+      document.getElementById('done-sub').textContent =
+        totalAll > 0 ? `סה"כ שולם: ${fmt(totalAll)}` : 'כל הכבוד, הרשימה הושלמה';
+    } else {
+      banner.classList.remove('show');
+    }
+
+    // Render items
+    listEl.innerHTML = items.map((item, idx) => {
+      const q = qn(item.qty);
+      const lineTotal = item.price > 0 && q !== 1 ? item.price * q : null;
+      return `
+      <div class="item ${item.done ? 'done' : ''}">
+        <label class="check-wrap">
+          <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggle(${idx})" />
+          <div class="check-box"><span class="cm">✓</span></div>
+        </label>
+        <div class="item-body">
+          <div class="item-name">${esc(item.name)}</div>
+          <div class="item-meta">
+            ${item.qty ? `<span>כמות: ${esc(item.qty)}</span>` : ''}
+            ${item.note ? `<span>📝 ${esc(item.note)}</span>` : ''}
+            ${lineTotal !== null ? `<span class="line-total">סה"כ: ${fmt(lineTotal)}</span>` : ''}
+          </div>
+        </div>
+        <div style="position:relative;flex-shrink:0">
+          <div class="price-display ${item.price > 0 ? '' : 'empty'}" id="pd-${idx}" onclick="editPrice(${idx})">
+            ${item.price > 0 ? fmt(item.price) : '+ מחיר'}
+          </div>
+          <input class="price-edit" id="pe-${idx}" type="number" min="0" step="0.01"
+            value="${item.price || ''}"
+            onblur="savePrice(${idx})"
+            onkeydown="if(event.key==='Enter')savePrice(${idx});if(event.key==='Escape')cancelPrice(${idx})" />
+        </div>
+        <button class="delete-btn" onclick="remove(${idx})">✕</button>
+      </div>`;
+    }).join('');
+  }
+
+  function editPrice(idx) {
+    document.getElementById('pd-'+idx).style.display = 'none';
+    const el = document.getElementById('pe-'+idx);
+    el.style.display = 'block'; el.focus(); el.select();
+  }
+  function savePrice(idx) {
+    const el = document.getElementById('pe-'+idx);
+    const v = parseFloat(el.value);
+    items[idx].price = isNaN(v) ? 0 : Math.max(0, v);
+    save(); render();
+  }
+  function cancelPrice(idx) {
+    document.getElementById('pe-'+idx).style.display = 'none';
+    document.getElementById('pd-'+idx).style.display = 'flex';
+  }
+
+  function addItem() {
+    const ni = document.getElementById('item-input');
+    const qi = document.getElementById('qty-input');
+    const pi = document.getElementById('price-input');
+    const oi = document.getElementById('note-input');
+    const name = ni.value.trim();
+    if (!name) { ni.focus(); return; }
+    items.unshift({
+      name, qty: qi.value.trim(),
+      price: parseFloat(pi.value) || 0,
+      note: oi.value.trim(), done: false
+    });
+    save(); render();
+    ni.value = ''; qi.value = ''; pi.value = ''; oi.value = ''; ni.focus();
+  }
+
+  function toggle(idx) { items[idx].done = !items[idx].done; save(); render(); }
+  function remove(idx) { items.splice(idx, 1); save(); render(); }
+
+  // Budget
+  const budEl = document.getElementById('budget-input');
+  if (budget > 0) budEl.value = budget;
+  budEl.addEventListener('input', () => { budget = parseFloat(budEl.value) || 0; save(); render(); });
+
+  document.getElementById('add-btn').addEventListener('click', addItem);
+  ['item-input','qty-input','price-input','note-input'].forEach(id =>
+    document.getElementById(id).addEventListener('keydown', e => { if (e.key === 'Enter') addItem(); }));
+  document.getElementById('clear-done').addEventListener('click', () => {
+    items = items.filter(i => !i.done); save(); render();
+  });
+
+  render();
+</script>
+</body>
+</html>
